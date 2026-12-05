@@ -527,7 +527,7 @@ carla_string_option (
 carla_string_option (
   CARLA_ZENOH_C_VERSION
   "Target zenoh-c version."
-  1.8.0
+  1.10.1
 )
 
 carla_string_option (
