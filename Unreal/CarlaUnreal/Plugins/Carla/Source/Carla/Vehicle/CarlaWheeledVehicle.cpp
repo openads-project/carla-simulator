@@ -25,6 +25,7 @@
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
+#include "GameFramework/Character.h"
 #include "UObject/UnrealType.h"
 #include "MovementComponents/DefaultMovementComponent.h"
 #include "Rendering/SkeletalMeshRenderData.h"
@@ -105,6 +106,11 @@ ACarlaWheeledVehicle::~ACarlaWheeledVehicle() {}
 void ACarlaWheeledVehicle::BeginPlay()
 {
   Super::BeginPlay();
+  
+  if (!RiderWalkers.IsEmpty())
+  {
+    DressRider(RiderWalkers[FMath::RandRange(0, RiderWalkers.Num() - 1)].LoadSynchronous());
+  }
 
   ConfigureCarlaSteeringGeometry(*GetChaosWheeledVehicleMovementComponent(), IsTwoWheeledVehicle());
 
@@ -338,6 +344,33 @@ void ACarlaWheeledVehicle::ApplyVehicleLightDefaultsForCurrentState()
     }
     if (bControlled)
       Light->SetVisibility(bEnabled);
+  }
+}
+
+void ACarlaWheeledVehicle::DressRider(UClass* Walker)
+{
+  USkeletalMeshComponent* Rider =
+      Cast<USkeletalMeshComponent>(GetDefaultSubobjectByName(RiderMeshComponentName));
+  const ACharacter* WalkerDefaults = (Walker != nullptr) ? Cast<ACharacter>(Walker->GetDefaultObject()) : nullptr;
+  const USkeletalMeshComponent* WalkerMesh = (WalkerDefaults != nullptr) ? WalkerDefaults->GetMesh() : nullptr;
+  USkeletalMesh* RiderMesh = (WalkerMesh != nullptr) ? WalkerMesh->GetSkeletalMeshAsset() : nullptr;
+  if ((Rider == nullptr) || (Rider == GetMesh()) || (RiderMesh == nullptr))
+  {
+    UE_LOG(LogCarla, Warning, TEXT("%s: can't dress rider component '%s' as walker '%s', keeping its rider."),
+        *GetName(), *RiderMeshComponentName.ToString(), *GetNameSafe(Walker));
+    return;
+  }
+
+  // Wear the walker's clothes, not the Blueprint's material overrides.
+  Rider->EmptyOverrideMaterials();
+  // Same skeleton, so the rider's Anim Blueprint instance is kept.
+  Rider->SetSkeletalMesh(RiderMesh, true);
+  for (int32 Index = 0; Index < WalkerMesh->OverrideMaterials.Num(); ++Index)
+  {
+    if (WalkerMesh->OverrideMaterials[Index] != nullptr)
+    {
+      Rider->SetMaterial(Index, WalkerMesh->OverrideMaterials[Index]);
+    }
   }
 }
 

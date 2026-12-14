@@ -32,7 +32,7 @@ env:
   # OpenADS content merged on top of the official content.
   CONTENT_OVERLAY: "true"
   CONTENT_OVERLAY_REPOSITORY: "https://gitlab.ika.rwth-aachen.de/fb-fi/simulation/carla/carla-content"
-  CONTENT_OVERLAY_BRANCH: "ue58"
+  CONTENT_OVERLAY_BRANCH: "feature/escooter"
   UE5_BRANCH: "ue58-dev-carla"
   # Persistent Unreal Engine checkout on the runner. One directory per engine
   # generation: the engine is only built when no editor binary is found there.

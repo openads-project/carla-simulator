@@ -97,6 +97,8 @@ enum class EVehicleDoor : uint8 {
 class FChaosScene;
 class FPhysScene_Chaos;
 
+class ACharacter;
+
 /// Base class for CARLA wheeled vehicles.
 UCLASS()
 class CARLA_API ACarlaWheeledVehicle : public AWheeledVehiclePawn
@@ -272,6 +274,16 @@ public:
 
   UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CARLA Wheeled Vehicle|Rider")
   FName VehicleMeshSeatSocketName = TEXT("Seat");
+
+  /// Walkers that suit this vehicle as its rider. On spawn the rider component
+  /// (RiderMeshComponentName) takes the mesh and materials of one of them,
+  /// picked at random. They must use the skeleton of the rider's Anim
+  /// Blueprint. Empty keeps the Blueprint's rider.
+  UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CARLA Wheeled Vehicle|Rider")
+  TArray<TSoftClassPtr<ACharacter>> RiderWalkers;
+
+  /// Dresses the rider component with the mesh and materials of Walker.
+  void DressRider(UClass* Walker);
 
   /// Chaos suspension has small, real, high-frequency vertical jitter on
   /// the vehicle mesh every frame (visible as the rider's torso/hip
