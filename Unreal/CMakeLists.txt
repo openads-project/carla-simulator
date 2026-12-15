@@ -542,6 +542,13 @@ function (
     list (APPEND CARLA_PACKAGE_EXTRA_UAT_ARGS "-IgnoreCookErrors")
     carla_warning ("package(${PACKAGE_CONFIGURATION}): CARLA_IGNORE_COOK_ERRORS is ON, cook errors will not fail the package target")
   endif ()
+
+  # The IoStore commandlet reads -maxPartitionSize (bytes) from its own command
+  # line, which UAT extends by -AdditionalIoStoreOptions.
+  if (CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB GREATER 0)
+    math (EXPR IOSTORE_PARTITION_SIZE "${CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB} * 1024 * 1024")
+    list (APPEND CARLA_PACKAGE_EXTRA_UAT_ARGS "-AdditionalIoStoreOptions=-maxPartitionSize=${IOSTORE_PARTITION_SIZE}")
+  endif ()
   set (CARLA_RELEASES_PATH ${CARLA_UE_PROJECT_PATH}/../Releases)
   cmake_path (NORMAL_PATH CARLA_RELEASES_PATH)
   set (CARLA_PACKS_ROOT ${CARLA_UE_PROJECT_PATH}/../Plugins/Packs)

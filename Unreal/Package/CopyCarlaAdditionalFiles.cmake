@@ -25,7 +25,7 @@ endif ()
 # The release Docker image is built from the package root:
 #   docker build -t carlasim/carla:<version> .
 if (NOT WIN32)
-  file (COPY_FILE ${CARLA_WORKSPACE_PATH}/Util/Docker/Release.Dockerfile ${CARLA_PACKAGE_ARCHIVE_PATH}/Dockerfile)
+  include (${CMAKE_CURRENT_LIST_DIR}/GenerateReleaseDockerfile.cmake)
 endif ()
 if (WIN32)
     set (EXE_EXT .exe)
