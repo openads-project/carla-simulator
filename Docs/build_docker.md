@@ -58,7 +58,7 @@ docker build -t carlasim/carla:1.0 .
 
 A package you build yourself with the `package` target is also left extracted in the build directory, for example `Build/Release/Package/Carla-<version>-Linux-Shipping/` with the `Release` preset: run `docker build` from that folder. The image is then run as described below.
 
-The cooked content is split into IoStore container partitions (`*.ucas`, at most 1 GiB each), and the `Dockerfile` puts each file of 256 MiB or more, these partitions above all, into an image layer of its own. A single layer of the whole package would be about 20 GB, more than the GitHub Container registry takes in one layer (10 GB) or uploads within its 10-minute limit. The partition size is the CMake option `CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB`. The `Dockerfile` uses the `docker/dockerfile:1-labs` syntax for `COPY --exclude`, so it needs BuildKit, the default builder since Docker 23.0.
+The package's `Dockerfile` copies each IoStore partition (`CarlaUnreal/Content/Paks/*.ucas`, at most 1 GiB) into an image layer of its own: the GitHub Container registry takes layers of at most 10 GB. It uses `COPY --exclude` from the `docker/dockerfile:1-labs` syntax, so it needs BuildKit, the default builder since Docker 23.0.
 
 ---
 ## Run the image

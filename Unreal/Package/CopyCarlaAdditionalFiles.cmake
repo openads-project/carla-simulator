@@ -24,8 +24,19 @@ else ()
 endif ()
 # The release Docker image is built from the package root:
 #   docker build -t carlasim/carla:<version> .
+# Each IoStore partition (*.ucas) gets a COPY and a layer of its own, the rest a
+# last COPY --exclude: GHCR takes layers of at most 10 GB.
 if (NOT WIN32)
-  include (${CMAKE_CURRENT_LIST_DIR}/GenerateReleaseDockerfile.cmake)
+  file (READ ${CARLA_WORKSPACE_PATH}/Util/Docker/Release.Dockerfile DOCKERFILE)
+  file (GLOB UCAS_FILES RELATIVE ${CARLA_PACKAGE_ARCHIVE_PATH} ${CARLA_PACKAGE_ARCHIVE_PATH}/CarlaUnreal/Content/Paks/*.ucas)
+  set (UCAS_COPIES)
+  foreach (UCAS_FILE ${UCAS_FILES})
+    string (APPEND UCAS_COPIES "COPY --chown=carla:carla ${UCAS_FILE} CarlaUnreal/Content/Paks/\n")
+  endforeach ()
+  string (REPLACE "COPY --chown=carla:carla . ."
+    "${UCAS_COPIES}COPY --chown=carla:carla --exclude=CarlaUnreal/Content/Paks/*.ucas . ."
+    DOCKERFILE "${DOCKERFILE}")
+  file (WRITE ${CARLA_PACKAGE_ARCHIVE_PATH}/Dockerfile "${DOCKERFILE}")
 endif ()
 if (WIN32)
     set (EXE_EXT .exe)

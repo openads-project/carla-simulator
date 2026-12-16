@@ -90,7 +90,6 @@ on every re-configure or they revert to the default.**
 | `CARLA_UNREAL_BUILD_TYPE` | `Development` | editor configuration |
 | `CARLA_UNREAL_PACKAGE_BUILD_TYPE` | `Shipping` | package configuration |
 | `CARLA_UNREAL_PACKAGE_NO_COMPRESSION` | OFF | |
-| `CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB` | `1024` (Windows `0`) | largest `.ucas` partition; each becomes its own layer of the release image |
 | `CARLA_UNREAL_LOG_WINDOW` | ON | terminal alongside the editor |
 | `CARLA_LAUNCH_ARGS` | `-log` | semicolon-separated, passed to the editor by `launch` |
 | `CARLA_MAPS_TO_COOK` | *(empty = all)* | **`+`-separated package paths** |

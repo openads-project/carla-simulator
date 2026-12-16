@@ -302,28 +302,6 @@ carla_option (
   OFF
 )
 
-# The cook puts nearly all content into one IoStore container, a single .ucas
-# of about 20 GB in the full package. With a partition size, the IoStore
-# commandlet splits every container into <name>.ucas, <name>_s1.ucas, ... of at
-# most that size, and the package's Dockerfile copies each into a layer of its
-# own (Unreal/Package/GenerateReleaseDockerfile.cmake). The GitHub Container
-# registry takes layers of at most 10 GB and uploads of at most 10 minutes;
-# Docker uploads up to 5 layers at once, so 1 GiB layers need about 9 MB/s.
-# Only the Linux package ships that Dockerfile.
-if (WIN32)
-  set (CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB_DEFAULT 0)
-else ()
-  set (CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB_DEFAULT 1024)
-endif ()
-
-set (
-  CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB
-  ${CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB_DEFAULT}
-  CACHE STRING
-  "Largest IoStore container partition (.ucas) of a package, in MiB. \
-0 writes one .ucas per container."
-)
-
 set (
   CARLA_MAPS_TO_COOK
   ""

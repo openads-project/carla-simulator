@@ -542,12 +542,10 @@ function (
     list (APPEND CARLA_PACKAGE_EXTRA_UAT_ARGS "-IgnoreCookErrors")
     carla_warning ("package(${PACKAGE_CONFIGURATION}): CARLA_IGNORE_COOK_ERRORS is ON, cook errors will not fail the package target")
   endif ()
-
-  # The IoStore commandlet reads -maxPartitionSize (bytes) from its own command
-  # line, which UAT extends by -AdditionalIoStoreOptions.
-  if (CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB GREATER 0)
-    math (EXPR IOSTORE_PARTITION_SIZE "${CARLA_PACKAGE_IOSTORE_PARTITION_SIZE_MB} * 1024 * 1024")
-    list (APPEND CARLA_PACKAGE_EXTRA_UAT_ARGS "-AdditionalIoStoreOptions=-maxPartitionSize=${IOSTORE_PARTITION_SIZE}")
+  if (NOT WIN32)
+    # The cooked content is one .ucas of about 20 GB; GHCR takes image layers of at
+    # most 10 GB. Split it into 1 GiB partitions, each copied into its own layer.
+    list (APPEND CARLA_PACKAGE_EXTRA_UAT_ARGS "-AdditionalIoStoreOptions=-maxPartitionSize=1073741824")
   endif ()
   set (CARLA_RELEASES_PATH ${CARLA_UE_PROJECT_PATH}/../Releases)
   cmake_path (NORMAL_PATH CARLA_RELEASES_PATH)
