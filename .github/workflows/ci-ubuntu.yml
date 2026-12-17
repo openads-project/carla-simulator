@@ -12,8 +12,9 @@ on:
   workflow_dispatch:
    
 concurrency:
-  group: push-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-ubuntu-self-hosted
+  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
