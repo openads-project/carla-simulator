@@ -13,10 +13,13 @@ on:
    
 # All jobs run on the one self-hosted runner and share its workspace: the
 # checkout and cleanup of one run delete the build and artifacts of another.
-# Runs therefore queue, one at a time; a newer queued run replaces an older one.
+# Runs therefore queue and run one at a time, oldest first. queue: max keeps up
+# to 100 pending runs; without it, a newer pending run replaces an older one,
+# and a pending tag or main run could be dropped for a PR run.
 concurrency:
   group: ci-ubuntu-self-hosted
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write

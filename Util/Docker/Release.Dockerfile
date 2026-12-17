@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1-labs
+# syntax=docker/dockerfile:1
 ARG UBUNTU_DISTRO="22.04"
 
 FROM ubuntu:${UBUNTU_DISTRO}

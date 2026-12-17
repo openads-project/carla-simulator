@@ -27,13 +27,23 @@ endif ()
 # Each IoStore partition (*.ucas) gets a COPY and a layer of its own, the rest a
 # last COPY --exclude: GHCR takes layers of at most 10 GB.
 if (NOT WIN32)
+  # Fail here rather than at the push: without a split, the image is one layer
+  # of about 20 GB again and GHCR rejects it hours later.
+  set (DOCKERFILE_COPY "COPY --chown=carla:carla . .")
   file (READ ${CARLA_WORKSPACE_PATH}/Util/Docker/Release.Dockerfile DOCKERFILE)
+  string (FIND "${DOCKERFILE}" "${DOCKERFILE_COPY}" DOCKERFILE_COPY_POSITION)
+  if (DOCKERFILE_COPY_POSITION EQUAL -1)
+    message (FATAL_ERROR "Util/Docker/Release.Dockerfile has no line '${DOCKERFILE_COPY}' to split into one layer per IoStore partition.")
+  endif ()
   file (GLOB UCAS_FILES RELATIVE ${CARLA_PACKAGE_ARCHIVE_PATH} ${CARLA_PACKAGE_ARCHIVE_PATH}/CarlaUnreal/Content/Paks/*.ucas)
+  if (NOT UCAS_FILES)
+    message (FATAL_ERROR "No IoStore partitions (*.ucas) in ${CARLA_PACKAGE_ARCHIVE_PATH}/CarlaUnreal/Content/Paks.")
+  endif ()
   set (UCAS_COPIES)
   foreach (UCAS_FILE ${UCAS_FILES})
     string (APPEND UCAS_COPIES "COPY --chown=carla:carla ${UCAS_FILE} CarlaUnreal/Content/Paks/\n")
   endforeach ()
-  string (REPLACE "COPY --chown=carla:carla . ."
+  string (REPLACE "${DOCKERFILE_COPY}"
     "${UCAS_COPIES}COPY --chown=carla:carla --exclude=CarlaUnreal/Content/Paks/*.ucas . ."
     DOCKERFILE "${DOCKERFILE}")
   file (WRITE ${CARLA_PACKAGE_ARCHIVE_PATH}/Dockerfile "${DOCKERFILE}")
