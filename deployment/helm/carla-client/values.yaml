@@ -1,6 +1,6 @@
 openadservice:
   name: carla-client
-  image: ghcr.io/openads-project/carla-simulator/client:v1.0.0-1.0.1
+  image: ghcr.io/openads-project/carla-simulator/client:v1.0.0-1.0.2
   gpu: true
   shm: false
   x11Display: ":0"

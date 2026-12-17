@@ -1,6 +1,6 @@
 openadservice:
   name: carla-server
-  image: ghcr.io/openads-project/carla-simulator/server-slim:v1.0.0-1.0.1
+  image: ghcr.io/openads-project/carla-simulator/server-slim:v1.0.0-1.0.2
   gpu: true
   shm: true
   env:
