@@ -9,6 +9,8 @@
 #include "Carla/ContentPacks/ContentPackManager.h"
 #include "Carla/Actor/ActorDefinition.h"
 #include "Carla/Game/CarlaEpisode.h"
+#include "Carla/Vehicle/CarlaWheeledVehicle.h"
+#include "Carla/Actor/Factory/WalkerActorFactory.h"
 
 #include <util/ue-header-guard-begin.h>
 #include "Json.h"
@@ -42,7 +44,64 @@ TArray<FActorDefinition> AVehicleActorFactory::GetDefinitions()
     }
   }
   UActorBlueprintFunctionLibrary::MakeVehicleDefinitions(VehiclesParams, Definitions);
+  AddRiderVariations();
   return Definitions;
+}
+
+void AVehicleActorFactory::AddRiderVariations()
+{
+  // The same catalog as AWalkerActorFactory, so driver_id N is the walker
+  // walker.pedestrian.000N.
+  TArray<FPedestrianParameters> WalkersParams;
+  AWalkerActorFactory::LoadWalkerParametersArrayFromFile("WalkerParameters.json", WalkersParams);
+  for (const FString &PackFile : UCarlaContentPackManager::FindPackCatalogFiles("WalkerParameters.json"))
+  {
+    TArray<FPedestrianParameters> PackWalkersParams;
+    AWalkerActorFactory::LoadWalkerParametersArrayFromFile(PackFile, PackWalkersParams);
+    UCarlaContentPackManager::MergeCatalog(WalkersParams, PackWalkersParams,
+        [](const FPedestrianParameters &W) { return W.Id; });
+  }
+  WalkerClassById.Reset();
+  TMap<FSoftObjectPath, int32> WalkerIdByClass;
+  for (const FPedestrianParameters &Walker : WalkersParams)
+  {
+    if (Walker.Id.IsNumeric())
+    {
+      const int32 Id = FCString::Atoi(*Walker.Id);
+      WalkerClassById.Add(Id, Walker.Class.ToSoftObjectPath());
+      WalkerIdByClass.Add(Walker.Class.ToSoftObjectPath(), Id);
+    }
+  }
+
+  for (FActorDefinition &Definition : Definitions)
+  {
+    const ACarlaWheeledVehicle *Vehicle = (Definition.Class != nullptr)
+        ? Cast<ACarlaWheeledVehicle>(Definition.Class->GetDefaultObject())
+        : nullptr;
+    if ((Vehicle == nullptr) || Vehicle->RiderWalkers.IsEmpty() ||
+        Definition.Variations.ContainsByPredicate([](const FActorVariation &V) { return V.Id == TEXT("driver_id"); }))
+    {
+      continue;
+    }
+    FActorVariation Drivers;
+    Drivers.Id = TEXT("driver_id");
+    Drivers.Type = EActorAttributeType::Int;
+    Drivers.bRestrictToRecommended = true;
+    Drivers.RecommendedValues.Emplace(TEXT("-1"));
+    for (const TSoftClassPtr<ACharacter> &Walker : Vehicle->RiderWalkers)
+    {
+      if (const int32 *Id = WalkerIdByClass.Find(Walker.ToSoftObjectPath()))
+      {
+        Drivers.RecommendedValues.Emplace(FString::FromInt(*Id));
+      }
+      else
+      {
+        UE_LOG(LogCarla, Warning, TEXT("%s: rider '%s' is not in WalkerParameters.json, driver_id can't pick it."),
+            *Definition.Id, *Walker.ToString());
+      }
+    }
+    Definition.Variations.Emplace(Drivers);
+  }
 }
 
 FActorSpawnResult AVehicleActorFactory::SpawnActor(
@@ -64,6 +123,17 @@ FActorSpawnResult AVehicleActorFactory::SpawnActor(
   {
     SpawnResult.Status = EActorSpawnResultStatus::Collision;
     return SpawnResult;
+  }
+
+  // driver_id: the walker to ride instead of the random one from BeginPlay.
+  if (ACarlaWheeledVehicle* Vehicle = Cast<ACarlaWheeledVehicle>(SpawnedActor))
+  {
+    const int32 DriverId = UActorBlueprintFunctionLibrary::RetrieveActorAttributeToInt(
+        TEXT("driver_id"), ActorDescription.Variations, -1);
+    if (const FSoftObjectPath *Walker = WalkerClassById.Find(DriverId))
+    {
+      Vehicle->DressRider(Cast<UClass>(Walker->TryLoad()));
+    }
   }
 
   if( PostProcessVehicle(SpawnedActor, ActorDescription) ){

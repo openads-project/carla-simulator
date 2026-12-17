@@ -58,4 +58,12 @@ protected:
   TArray<FVehicleParameters> VehiclesParams;
   UPROPERTY(EditAnywhere, BlueprintReadWrite, Transient)
   TArray<FVehicleParameters> MineVehiclesParams;
+
+private:
+  /// Adds driver_id (a walker id, or -1 for random) to the definitions of
+  /// vehicles with RiderWalkers, and fills WalkerClassById.
+  void AddRiderVariations();
+
+  /// Walker classes by walker id (WalkerParameters.json), for driver_id.
+  TMap<int32, FSoftObjectPath> WalkerClassById;
 };

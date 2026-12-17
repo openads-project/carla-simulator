@@ -21,10 +21,20 @@ TArray<UBoxComponent*> ATrafficSignBase::GetTriggerVolumes() const
 {
   TArray<USignComponent*> Components;
   GetComponents<USignComponent>(Components, false);
+  // A blueprint may carry a sign component of its own besides the one
+  // ATrafficLightManager adds from the OpenDRIVE signal (BP_Stop02 does).
+  // Take the first component that generated trigger volumes, not just the first one.
+  for (USignComponent* SignComponent : Components)
+  {
+    TArray<UBoxComponent*> TriggerVolumes = SignComponent->GetEffectTriggerVolume();
+    if (TriggerVolumes.Num())
+    {
+      return TriggerVolumes;
+    }
+  }
   if (Components.Num())
   {
-    USignComponent* SignComponent = Components[0];
-    return SignComponent->GetEffectTriggerVolume();
+    return Components[0]->GetEffectTriggerVolume();
   }
   else
   {

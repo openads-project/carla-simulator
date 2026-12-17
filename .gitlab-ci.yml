@@ -15,7 +15,7 @@ variables:
   UE_VOLUME: "carla-ue58-engine-24.04"
   # OpenADS content (fb-fi/simulation/carla/carla-content) merged on top of the
   # official content.
-  CARLA_CONTENT_BRANCH: "ue58"
+  CARLA_CONTENT_BRANCH: "feature/escooter"
   # Official CARLA content (commit, branch or tag of bitbucket.org/carla-simulator/carla-content).
   # Pinned to a commit of ue58-dev-carla
   CARLA_CONTENT_BASE_REF: "ae31c95b18b825c7cbc6e2d4d91e4a34e9f1e325"

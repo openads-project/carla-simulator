@@ -955,6 +955,19 @@ void ATrafficLightManager::SpawnSignals()
           SpawnRotation,
           SpawnParams);
 
+      // Take the state from the signal, otherwise signs can be registered as traffic.unknown if unset.
+      if (TrafficSign->GetTrafficSignState() == ETrafficSignState::UNKNOWN)
+      {
+        if (Signal->GetType() == carla::road::SignalType::StopSign())
+        {
+          TrafficSign->SetTrafficSignState(ETrafficSignState::StopSign);
+        }
+        else if (Signal->GetType() == carla::road::SignalType::YieldSign())
+        {
+          TrafficSign->SetTrafficSignState(ETrafficSignState::YieldSign);
+        }
+      }
+
       USignComponent *SignComponent =
           NewObject<USignComponent>(TrafficSign, SignComponentModels[SignalType]);
       SignComponent->SetSignId(Signal->GetSignalId().c_str());
