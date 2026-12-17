@@ -11,9 +11,12 @@ on:
       - main
   workflow_dispatch:
    
+# All jobs run on the one self-hosted runner and share its workspace: the
+# checkout and cleanup of one run delete the build and artifacts of another.
+# Runs therefore queue, one at a time; a newer queued run replaces an older one.
 concurrency:
-  group: push-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-ubuntu-self-hosted
+  cancel-in-progress: false
 
 permissions:
   contents: write
