@@ -103,7 +103,7 @@ on every re-configure or they revert to the default.**
 Dependency pins are also cache variables (`CARLA_BOOST_VERSION` 1.90.0,
 `CARLA_PROJ_VERSION` 9.7.0, `CARLA_SQLITE_VERSION` 3.50.04.00,
 `CARLA_XERCESC_VERSION` 3.3.0, `CARLA_FASTDDS_VERSION` 2.14.6,
-`CARLA_CYCLONEDDS_VERSION` 0.10.5, `CARLA_ZENOH_C_VERSION` 1.8.0, …) — useful to
+`CARLA_CYCLONEDDS_VERSION` 0.10.5, `CARLA_ZENOH_C_VERSION` 1.10.1, …) — useful to
 know they exist, rarely worth changing.
 
 ### `CARLA_MAPS_TO_COOK` in detail
